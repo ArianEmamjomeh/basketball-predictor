@@ -299,6 +299,70 @@ def get_recent_games(limit: int = 20, db: Session = Depends(get_db)):
     }
 
 
+@app.get("/api/predictions/results")
+def get_prediction_results(limit: int = 50, db: Session = Depends(get_db)):
+    """Get past predictions with actual results to show model performance"""
+    pred = get_predictor()
+
+    # Get completed games
+    games = db.query(Game).filter(
+        Game.is_completed == True,
+        Game.home_win.isnot(None)
+    ).order_by(Game.game_date.desc()).limit(limit).all()
+
+    results = []
+    for game in games:
+        home_team = db.query(Team).filter(Team.id == game.home_team_id).first()
+        away_team = db.query(Team).filter(Team.id == game.away_team_id).first()
+
+        # Generate prediction for this historical game
+        try:
+            prediction_data = pred.predict_game(db, game)
+
+            # Determine actual winner
+            actual_winner = home_team.team_name if game.home_win else away_team.team_name
+            predicted_winner = prediction_data['prediction']['predicted_winner']
+
+            # Check if prediction was correct
+            is_correct = (actual_winner == predicted_winner)
+
+            results.append({
+                "game_id": game.id,
+                "game_date": game.game_date.isoformat(),
+                "home_team": {
+                    "name": home_team.team_name,
+                    "abbrev": home_team.team_abbrev,
+                    "score": game.home_score
+                },
+                "away_team": {
+                    "name": away_team.team_name,
+                    "abbrev": away_team.team_abbrev,
+                    "score": game.away_score
+                },
+                "actual_winner": actual_winner,
+                "predicted_winner": predicted_winner,
+                "home_win_probability": prediction_data['prediction']['home_win_probability'],
+                "away_win_probability": prediction_data['prediction']['away_win_probability'],
+                "confidence": prediction_data['prediction']['confidence'],
+                "is_correct": is_correct
+            })
+        except Exception as e:
+            print(f"Error predicting game {game.id}: {e}")
+            continue
+
+    # Calculate accuracy
+    correct = sum(1 for r in results if r['is_correct'])
+    total = len(results)
+    accuracy = correct / total if total > 0 else 0
+
+    return {
+        "count": total,
+        "correct": correct,
+        "accuracy": accuracy,
+        "results": results
+    }
+
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=8000)

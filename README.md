@@ -1,0 +1,129 @@
+# NBA Game Prediction Application
+
+An MVP application that predicts NBA game outcomes using machine learning and historical data.
+
+## Quick Start
+
+Want to get started immediately? See [QUICKSTART.md](QUICKSTART.md) for a step-by-step guide.
+
+## Overview
+
+This application uses machine learning to predict the outcomes of NBA games. It analyzes historical game data, team statistics, recent form, and head-to-head records to generate predictions with confidence levels.
+
+## Features
+
+- Predicts win probabilities for upcoming NBA games
+- Uses machine learning (scikit-learn) trained on historical data
+- REST API for predictions
+- Simple web interface to view predictions
+
+## Tech Stack
+
+**Backend:**
+- Python 3.x
+- FastAPI
+- scikit-learn
+- SQLite
+- pandas
+
+**Frontend:**
+- React
+- Vite
+
+## Setup
+
+### Backend Setup
+
+1. Navigate to the backend directory:
+```bash
+cd backend
+```
+
+2. Create a virtual environment:
+```bash
+python -m venv venv
+```
+
+3. Activate the virtual environment:
+- Windows: `venv\Scripts\activate`
+- Mac/Linux: `source venv/bin/activate`
+
+4. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
+
+5. Run data collection (first time only):
+```bash
+python -m app.collect_data
+```
+
+6. Train the model (first time only):
+```bash
+python -m app.train_model
+```
+
+7. Start the API server:
+```bash
+uvicorn app.main:app --reload
+```
+
+The API will be available at `http://localhost:8000`
+
+### Frontend Setup
+
+1. Navigate to the frontend directory:
+```bash
+cd frontend
+```
+
+2. Install dependencies:
+```bash
+npm install
+```
+
+3. Start the development server:
+```bash
+npm run dev
+```
+
+The app will be available at `http://localhost:5173`
+
+## API Endpoints
+
+- `GET /api/predictions/today` - Get predictions for today's games
+- `GET /api/predictions/upcoming` - Get predictions for upcoming games (next 7 days)
+- `GET /api/model/stats` - Get model performance statistics
+
+## Project Structure
+
+```
+basketball-predictor/
+├── backend/
+│   ├── app/
+│   │   ├── main.py              # FastAPI application
+│   │   ├── models.py            # Database models
+│   │   ├── ml_model.py          # ML model logic
+│   │   ├── nba_api.py           # NBA API client
+│   │   ├── collect_data.py      # Data collection script
+│   │   └── train_model.py       # Model training script
+│   ├── data/                    # SQLite database
+│   ├── models/                  # Trained ML models
+│   └── requirements.txt
+├── frontend/
+│   └── src/
+└── README.md
+```
+
+## Model Performance
+
+Target accuracy: 60-65% (typical for NBA prediction models)
+
+## Deployment
+
+- Backend: Render (free tier)
+- Frontend: Vercel (free tier)
+
+## License
+
+MIT

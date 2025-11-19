@@ -4,7 +4,8 @@
       "Bash(npm create:*)",
       "Bash(dir /S /B *.py *.jsx *.json *.md *.txt *.yaml *.bat *.sh 2)",
       "Bash(nul)",
-      "Bash(findstr:*)"
+      "Bash(findstr:*)",
+      "Bash(copy:*)"
     ],
     "deny": [],
     "ask": []

@@ -8,20 +8,25 @@
 .header {
   text-align: center;
   margin-bottom: 30px;
-  padding: 20px;
+  padding: 30px 20px;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  border-radius: 10px;
+  border: 2px solid #667eea;
+  border-radius: 12px;
   color: white;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
 }
 
 .header h1 {
   margin: 0;
   font-size: 2.5em;
+  color: #ffffff;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
 }
 
 .header p {
   margin: 10px 0 0 0;
-  opacity: 0.9;
+  opacity: 0.95;
+  color: #fff;
 }
 
 .model-stats {
@@ -29,9 +34,11 @@
   justify-content: center;
   gap: 30px;
   margin-bottom: 20px;
-  padding: 15px;
-  background: #f5f5f5;
-  border-radius: 8px;
+  padding: 20px;
+  background: linear-gradient(145deg, #1e1e3f, #1a1a2e);
+  border: 1px solid #2a2a4a;
+  border-radius: 10px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.3);
 }
 
 .stat {
@@ -42,7 +49,7 @@
 
 .stat-label {
   font-weight: 600;
-  color: #666;
+  color: #999;
 }
 
 .stat-value {
@@ -58,24 +65,28 @@
 }
 
 .view-toggle button {
-  padding: 10px 24px;
+  padding: 12px 28px;
   font-size: 16px;
   border: 2px solid #667eea;
-  background: white;
-  color: #667eea;
-  border-radius: 5px;
+  background: linear-gradient(145deg, #1e1e3f, #1a1a2e);
+  color: #ccc;
+  border-radius: 8px;
   cursor: pointer;
   transition: all 0.3s;
+  font-weight: 500;
 }
 
 .view-toggle button:hover {
-  background: #667eea;
+  background: linear-gradient(145deg, #667eea, #764ba2);
   color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
 }
 
 .view-toggle button.active {
-  background: #667eea;
+  background: linear-gradient(145deg, #667eea, #764ba2);
   color: white;
+  box-shadow: 0 4px 8px rgba(102, 126, 234, 0.4);
 }
 
 .predictions-container {
@@ -129,24 +140,26 @@
 }
 
 .game-card {
-  background: white;
-  border: 1px solid #e0e0e0;
-  border-radius: 10px;
-  padding: 20px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  background: linear-gradient(145deg, #1e1e3f, #1a1a2e);
+  border: 1px solid #2a2a4a;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.3);
   transition: transform 0.2s, box-shadow 0.2s;
 }
 
 .game-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+  border-color: #667eea;
 }
 
 .game-date {
   text-align: center;
   font-size: 14px;
-  color: #666;
+  color: #999;
   margin-bottom: 15px;
+  font-weight: 500;
 }
 
 .matchup {
@@ -164,12 +177,12 @@
 .team-name {
   font-size: 24px;
   font-weight: bold;
-  color: #333;
+  color: #ffffff;
 }
 
 .team-full-name {
   font-size: 12px;
-  color: #666;
+  color: #888;
   margin: 5px 0;
 }
 
@@ -187,14 +200,16 @@
 }
 
 .prediction-result {
-  border-top: 1px solid #e0e0e0;
+  border-top: 1px solid #2a2a4a;
   padding-top: 15px;
   text-align: center;
+  color: #ccc;
 }
 
 .predicted-winner {
   font-size: 16px;
   margin-bottom: 8px;
+  color: #ddd;
 }
 
 .predicted-winner strong {
@@ -203,7 +218,7 @@
 
 .confidence {
   font-size: 14px;
-  color: #666;
+  color: #999;
 }
 
 .results-summary {

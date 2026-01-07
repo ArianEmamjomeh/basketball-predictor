@@ -70,24 +70,28 @@ def add_upcoming_games(days: int = 7):
                     game_date = date
 
                 # Create game record
-                game = Game(
-                    game_id=game_id,
-                    game_date=game_date,
-                    season=season,
-                    home_team_id=home_team.id,
-                    away_team_id=away_team.id,
-                    home_score=None,  # Future game, no score yet
-                    away_score=None,
-                    is_completed=False,  # Important: mark as not completed
-                    home_win=None
-                )
+                try:
+                    game = Game(
+                        game_id=game_id,
+                        game_date=game_date,
+                        season=season,
+                        home_team_id=home_team.id,
+                        away_team_id=away_team.id,
+                        home_score=None,  # Future game, no score yet
+                        away_score=None,
+                        is_completed=False,  # Important: mark as not completed
+                        home_win=None
+                    )
 
-                db.add(game)
-                total_added += 1
+                    db.add(game)
+                    db.commit()  # Commit immediately to avoid duplicates
+                    total_added += 1
 
-                print(f"  Added: {away_team.team_abbrev} @ {home_team.team_abbrev}")
-
-            db.commit()
+                    print(f"  Added: {away_team.team_abbrev} @ {home_team.team_abbrev}")
+                except Exception as e:
+                    db.rollback()
+                    # Silently skip duplicates or other errors
+                    continue
 
             # Rate limiting
             time.sleep(1)

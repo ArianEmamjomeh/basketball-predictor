@@ -2,10 +2,6 @@
 
 An MVP application that predicts NBA game outcomes using machine learning and historical data.
 
-## Quick Start
-
-Want to get started immediately? See [QUICKSTART.md](QUICKSTART.md) for a step-by-step guide.
-
 ## Overview
 
 This application uses machine learning to predict the outcomes of NBA games. It analyzes historical game data, team statistics, recent form, and head-to-head records to generate predictions with confidence levels.
@@ -53,17 +49,27 @@ python -m venv venv
 pip install -r requirements.txt
 ```
 
-5. Run data collection (first time only):
+5. Initialize database (first time only):
+```bash
+python -m app.models
+```
+
+6. Run data collection (first time only):
 ```bash
 python -m app.collect_data
 ```
 
-6. Train the model (first time only):
+7. Train the model (first time only):
 ```bash
 python -m app.train_model
 ```
 
-7. Start the API server:
+8. Add upcoming games (optional):
+```bash
+python -m app.add_upcoming_games
+```
+
+9. Start the API server:
 ```bash
 uvicorn app.main:app --reload
 ```
@@ -100,11 +106,30 @@ The app will be available at `http://localhost:5173`
 
 ## Continuous Improvement
 
-The system can automatically update game results and improve over time. See [CONTINUOUS_IMPROVEMENT.md](CONTINUOUS_IMPROVEMENT.md) for details on:
-- Updating game results automatically
-- Validating predictions against actual outcomes
-- Retraining the model with new data
-- Setting up scheduled updates
+The system can automatically update game results and improve over time:
+
+**Quick Update** (updates results and validates predictions):
+```bash
+cd backend
+venv\Scripts\activate  # Windows
+python -m app.update_system --quick
+```
+
+**Full Update with Retraining**:
+```bash
+python -m app.update_system --retrain
+```
+
+**Via API**:
+```bash
+# Quick update
+curl -X POST http://localhost:8000/api/system/update
+
+# Full update with retraining
+curl -X POST "http://localhost:8000/api/system/update?retrain=true"
+```
+
+Set up scheduled updates using Windows Task Scheduler or cron jobs to run these commands automatically.
 
 ## Project Structure
 
@@ -117,12 +142,16 @@ basketball-predictor/
 │   │   ├── ml_model.py          # ML model logic
 │   │   ├── nba_api.py           # NBA API client
 │   │   ├── collect_data.py      # Data collection script
-│   │   └── train_model.py       # Model training script
+│   │   ├── train_model.py       # Model training script
+│   │   ├── add_upcoming_games.py # Add upcoming games
+│   │   ├── update_results.py    # Update game results
+│   │   └── update_system.py     # Full update system
 │   ├── data/                    # SQLite database
 │   ├── models/                  # Trained ML models
 │   └── requirements.txt
 ├── frontend/
 │   └── src/
+├── update-games.bat             # Windows update script
 └── README.md
 ```
 

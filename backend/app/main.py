@@ -8,7 +8,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from datetime import datetime, timedelta
 from typing import List
-import os
 
 from app.models import get_db, Team, Game, Prediction, TeamStats
 from app.ml_model import NBAPredictor

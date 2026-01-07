@@ -12,7 +12,8 @@ import pandas as pd
 from sqlalchemy.orm import Session
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
+from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import accuracy_score, precision_score, recall_score, roc_auc_score, classification_report
 from app.models import SessionLocal, Team, Game, TeamStats
 
@@ -210,23 +211,45 @@ def train_model(X, y, feature_names):
     print(f"Training set: {len(X_train)} samples")
     print(f"Test set: {len(X_test)} samples")
 
-    # Train multiple models
+    # Scale features for better convergence
+    scaler = StandardScaler()
+    X_train_scaled = scaler.fit_transform(X_train)
+    X_test_scaled = scaler.transform(X_test)
+
+    # Train multiple models with improved hyperparameters
     models = {
-        'Logistic Regression': LogisticRegression(max_iter=1000, random_state=42),
-        'Random Forest': RandomForestClassifier(n_estimators=100, random_state=42, max_depth=10)
+        'Logistic Regression': {
+            'model': LogisticRegression(max_iter=5000, random_state=42, solver='lbfgs'),
+            'use_scaling': True
+        },
+        'Random Forest': {
+            'model': RandomForestClassifier(n_estimators=200, random_state=42, max_depth=15, min_samples_split=5),
+            'use_scaling': False
+        },
+        'Gradient Boosting': {
+            'model': GradientBoostingClassifier(n_estimators=100, random_state=42, max_depth=5, learning_rate=0.1),
+            'use_scaling': False
+        }
     }
 
     best_model = None
+    best_scaler = None
     best_score = 0
     best_name = ""
 
-    for name, model in models.items():
+    for name, model_config in models.items():
         print(f"\nTraining {name}...")
-        model.fit(X_train, y_train)
-
-        # Predictions
-        y_pred = model.predict(X_test)
-        y_pred_proba = model.predict_proba(X_test)[:, 1]
+        model = model_config['model']
+        use_scaling = model_config['use_scaling']
+        
+        if use_scaling:
+            model.fit(X_train_scaled, y_train)
+            y_pred = model.predict(X_test_scaled)
+            y_pred_proba = model.predict_proba(X_test_scaled)[:, 1]
+        else:
+            model.fit(X_train, y_train)
+            y_pred = model.predict(X_test)
+            y_pred_proba = model.predict_proba(X_test)[:, 1]
 
         # Evaluation
         accuracy = accuracy_score(y_test, y_pred)
@@ -243,6 +266,7 @@ def train_model(X, y, feature_names):
         if accuracy > best_score:
             best_score = accuracy
             best_model = model
+            best_scaler = scaler if use_scaling else None
             best_name = name
 
     print(f"\nBest model: {best_name} with accuracy {best_score:.4f}")
@@ -256,10 +280,10 @@ def train_model(X, y, feature_names):
         for i, idx in enumerate(indices, 1):
             print(f"  {i}. {feature_names[idx]}: {importances[idx]:.4f}")
 
-    return best_model, best_name, best_score
+    return best_model, best_name, best_score, best_scaler
 
 
-def save_model(model, model_name, accuracy, feature_names):
+def save_model(model, model_name, accuracy, feature_names, scaler=None):
     """Save the trained model to disk"""
     print("\nSaving model...")
 
@@ -276,8 +300,9 @@ def save_model(model, model_name, accuracy, feature_names):
         'model_name': model_name,
         'accuracy': accuracy,
         'feature_names': feature_names,
+        'scaler': scaler,
         'trained_at': datetime.now().isoformat(),
-        'version': 'v1.0'
+        'version': 'v1.1'
     }
 
     with open(model_path, 'wb') as f:
@@ -318,10 +343,10 @@ def main():
             return
 
         # Train model
-        model, model_name, accuracy = train_model(X, y, feature_names)
+        model, model_name, accuracy, scaler = train_model(X, y, feature_names)
 
         # Save model
-        save_model(model, model_name, accuracy, feature_names)
+        save_model(model, model_name, accuracy, feature_names, scaler)
 
         print("\n" + "=" * 60)
         print("Model training completed successfully!")

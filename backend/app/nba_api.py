@@ -164,6 +164,7 @@ class NBAApiClient:
         """
         Get scoreboard for a specific date
         game_date format: 'YYYY-MM-DD' or 'MM/DD/YYYY'
+        Returns games with scores and status
         """
         if not game_date:
             game_date = datetime.now().strftime('%m/%d/%Y')
@@ -185,17 +186,47 @@ class NBAApiClient:
         if not data:
             return []
 
-        # Extract game header information
+        # Extract game header information and line scores
         games = []
+        game_headers = {}
+        line_scores = {}
+        
         if 'resultSets' in data:
             for result_set in data['resultSets']:
                 if result_set['name'] == 'GameHeader':
                     headers = result_set['headers']
                     rows = result_set['rowSet']
-
                     for row in rows:
                         game_dict = dict(zip(headers, row))
-                        games.append(game_dict)
+                        game_id = game_dict.get('GAME_ID')
+                        game_headers[game_id] = game_dict
+                
+                elif result_set['name'] == 'LineScore':
+                    headers = result_set['headers']
+                    rows = result_set['rowSet']
+                    for row in rows:
+                        score_dict = dict(zip(headers, row))
+                        game_id = score_dict.get('GAME_ID')
+                        if game_id not in line_scores:
+                            line_scores[game_id] = []
+                        line_scores[game_id].append(score_dict)
+
+        # Combine header and score data
+        for game_id, header in game_headers.items():
+            game_data = header.copy()
+            
+            # Add score information if available
+            if game_id in line_scores:
+                scores = line_scores[game_id]
+                for score in scores:
+                    # Determine if home or away team
+                    team_id = score.get('TEAM_ID')
+                    if team_id == header.get('HOME_TEAM_ID'):
+                        game_data['HOME_TEAM_SCORE'] = score.get('PTS')
+                    elif team_id == header.get('VISITOR_TEAM_ID'):
+                        game_data['VISITOR_TEAM_SCORE'] = score.get('PTS')
+            
+            games.append(game_data)
 
         return games
 

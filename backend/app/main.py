@@ -265,6 +265,42 @@ def retrain_model():
     }
 
 
+@app.post("/api/system/update")
+def trigger_update(retrain: bool = False):
+    """
+    Trigger system update:
+    - Updates game results from NBA API
+    - Validates predictions
+    - Updates team statistics
+    - Optionally retrains model
+    
+    Args:
+        retrain: If True, retrain the model after updating data
+    """
+    from app.update_system import update_all, quick_update
+    
+    try:
+        if retrain:
+            update_all(retrain_model=True)
+            return {
+                "status": "success",
+                "message": "Full update completed with model retraining",
+                "retrained": True
+            }
+        else:
+            quick_update()
+            return {
+                "status": "success",
+                "message": "Quick update completed (results + validation)",
+                "retrained": False
+            }
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Error during update: {str(e)}"
+        )
+
+
 @app.get("/api/games/recent")
 def get_recent_games(limit: int = 20, db: Session = Depends(get_db)):
     """Get recent completed games"""
@@ -302,53 +338,73 @@ def get_recent_games(limit: int = 20, db: Session = Depends(get_db)):
 @app.get("/api/predictions/results")
 def get_prediction_results(limit: int = 50, db: Session = Depends(get_db)):
     """Get past predictions with actual results to show model performance"""
-    pred = get_predictor()
-
-    # Get completed games
-    games = db.query(Game).filter(
+    from app.models import Prediction
+    
+    # Get completed games that have already happened (past games only)
+    now = datetime.now()
+    games = db.query(Game).join(Prediction, Game.id == Prediction.game_id, isouter=True).filter(
         Game.is_completed == True,
-        Game.home_win.isnot(None)
+        Game.home_win.isnot(None),
+        Game.game_date < now  # Only include games that have already happened
     ).order_by(Game.game_date.desc()).limit(limit).all()
 
     results = []
+    pred = get_predictor()
+    
     for game in games:
         home_team = db.query(Team).filter(Team.id == game.home_team_id).first()
         away_team = db.query(Team).filter(Team.id == game.away_team_id).first()
 
-        # Generate prediction for this historical game
-        try:
-            prediction_data = pred.predict_game(db, game)
-
-            # Determine actual winner
-            actual_winner = home_team.team_name if game.home_win else away_team.team_name
-            predicted_winner = prediction_data['prediction']['predicted_winner']
-
-            # Check if prediction was correct
-            is_correct = (actual_winner == predicted_winner)
-
-            results.append({
-                "game_id": game.id,
-                "game_date": game.game_date.isoformat(),
-                "home_team": {
-                    "name": home_team.team_name,
-                    "abbrev": home_team.team_abbrev,
-                    "score": game.home_score
-                },
-                "away_team": {
-                    "name": away_team.team_name,
-                    "abbrev": away_team.team_abbrev,
-                    "score": game.away_score
-                },
-                "actual_winner": actual_winner,
-                "predicted_winner": predicted_winner,
-                "home_win_probability": prediction_data['prediction']['home_win_probability'],
-                "away_win_probability": prediction_data['prediction']['away_win_probability'],
-                "confidence": prediction_data['prediction']['confidence'],
-                "is_correct": is_correct
-            })
-        except Exception as e:
-            print(f"Error predicting game {game.id}: {e}")
+        if not home_team or not away_team:
             continue
+
+        # Determine actual winner
+        actual_winner = home_team.team_name if game.home_win else away_team.team_name
+        
+        # Use stored prediction if available, otherwise generate one
+        stored_prediction = db.query(Prediction).filter(Prediction.game_id == game.id).first()
+        
+        if stored_prediction:
+            # Use stored prediction (made before the game)
+            predicted_winner_team = db.query(Team).filter(Team.id == stored_prediction.predicted_winner_id).first()
+            predicted_winner = predicted_winner_team.team_name if predicted_winner_team else "Unknown"
+            home_win_prob = stored_prediction.home_win_probability
+            away_win_prob = stored_prediction.away_win_probability
+            confidence = max(home_win_prob, away_win_prob)
+            is_correct = stored_prediction.is_correct if stored_prediction.is_correct is not None else (actual_winner == predicted_winner)
+        else:
+            # Generate retrospective prediction (for display purposes only)
+            try:
+                prediction_data = pred.predict_game(db, game)
+                predicted_winner = prediction_data['prediction']['predicted_winner']
+                home_win_prob = prediction_data['prediction']['home_win_probability']
+                away_win_prob = prediction_data['prediction']['away_win_probability']
+                confidence = prediction_data['prediction']['confidence']
+                is_correct = (actual_winner == predicted_winner)
+            except Exception as e:
+                print(f"Error predicting game {game.id}: {e}")
+                continue
+
+        results.append({
+            "game_id": game.id,
+            "game_date": game.game_date.isoformat(),
+            "home_team": {
+                "name": home_team.team_name,
+                "abbrev": home_team.team_abbrev,
+                "score": game.home_score
+            },
+            "away_team": {
+                "name": away_team.team_name,
+                "abbrev": away_team.team_abbrev,
+                "score": game.away_score
+            },
+            "actual_winner": actual_winner,
+            "predicted_winner": predicted_winner,
+            "home_win_probability": float(home_win_prob),
+            "away_win_probability": float(away_win_prob),
+            "confidence": float(confidence),
+            "is_correct": is_correct
+        })
 
     # Calculate accuracy
     correct = sum(1 for r in results if r['is_correct'])

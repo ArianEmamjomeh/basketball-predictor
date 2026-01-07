@@ -12,9 +12,12 @@ function App() {
   const [view, setView] = useState('today') // 'today', 'upcoming', or 'results'
 
   useEffect(() => {
+    // Clear previous data when switching views to prevent showing wrong data
     if (view === 'results') {
+      setPredictions([]) // Clear predictions when showing results
       fetchResults()
     } else {
+      setResults([]) // Clear results when showing predictions
       fetchPredictions()
     }
     fetchModelStats()
@@ -139,7 +142,7 @@ function App() {
           </div>
         )}
 
-        {!loading && !error && predictions.length > 0 && (
+        {!loading && !error && view !== 'results' && predictions.length > 0 && (
           <div className="predictions-grid">
             {predictions.map((pred, index) => (
               <div key={index} className="game-card">

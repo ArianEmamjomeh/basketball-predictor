@@ -93,7 +93,18 @@ The app will be available at `http://localhost:5173`
 
 - `GET /api/predictions/today` - Get predictions for today's games
 - `GET /api/predictions/upcoming` - Get predictions for upcoming games (next 7 days)
+- `GET /api/predictions/results` - Get past predictions with actual results
 - `GET /api/model/stats` - Get model performance statistics
+- `POST /api/system/update` - Trigger system update (updates results, validates predictions)
+- `POST /api/system/update?retrain=true` - Full update with model retraining
+
+## Continuous Improvement
+
+The system can automatically update game results and improve over time. See [CONTINUOUS_IMPROVEMENT.md](CONTINUOUS_IMPROVEMENT.md) for details on:
+- Updating game results automatically
+- Validating predictions against actual outcomes
+- Retraining the model with new data
+- Setting up scheduled updates
 
 ## Project Structure
 

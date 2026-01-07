@@ -1,7 +1,7 @@
 NBA Game Prediction Model
 ==================================================
 Model Type: Logistic Regression
-Accuracy: 0.6648 (66.48%)
+Accuracy: 0.6610 (66.10%)
 Features: 29
-Trained: 2025-11-18 22:13:02
+Trained: 2025-12-03 23:40:10
 Version: v1.0

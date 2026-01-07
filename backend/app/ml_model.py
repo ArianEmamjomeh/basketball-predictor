@@ -24,6 +24,7 @@ class NBAPredictor:
         self.model_path = model_path
         self.model_data = None
         self.model = None
+        self.scaler = None
         self.feature_names = None
         self.model_name = None
         self.accuracy = None
@@ -44,11 +45,14 @@ class NBAPredictor:
 
         self.model = self.model_data['model']
         self.feature_names = self.model_data['feature_names']
+        self.scaler = self.model_data.get('scaler', None)
         self.model_name = self.model_data.get('model_name', 'Unknown')
         self.accuracy = self.model_data.get('accuracy', 0.0)
         self.version = self.model_data.get('version', 'v1.0')
 
         print(f"Loaded model: {self.model_name} (Accuracy: {self.accuracy:.2%})")
+        if self.scaler:
+            print("Using feature scaling for predictions")
 
     def predict_game(self, db: Session, game: Game) -> dict:
         """
@@ -62,6 +66,10 @@ class NBAPredictor:
 
         # Convert to numpy array in correct order
         X = np.array([features[name] for name in self.feature_names]).reshape(1, -1)
+
+        # Scale features if scaler is available
+        if self.scaler:
+            X = self.scaler.transform(X)
 
         # Make prediction
         prediction = self.model.predict(X)[0]  # 0 = away win, 1 = home win
